@@ -207,6 +207,7 @@ function interact(use = false) {
         flash = true;
         watcher.visible = true;
         w.set(0.88, 0, -7);
+        watcher.lookAt(p.x, 0, p.z);
         tone(73, 2);
       }
       updateList();
@@ -242,7 +243,6 @@ onkeyup = (e) => keys.delete(e.code);
 function chase(dt: number) {
   if (dist(w) < 0.74) return stop("lost");
   camera.updateMatrixWorld();
-  watcher.lookAt(p.x, 0, p.z);
   const seen = w.clone().setY(1.45).project(camera);
   if (
     Math.abs(seen.x) < 1 &&
@@ -252,7 +252,6 @@ function chase(dt: number) {
     clear(w, p)
   )
     return;
-  animateGhost?.(dt, false);
   const target = p.clone().setY(0);
   if (!clear(w, p)) {
     const end =
@@ -266,7 +265,11 @@ function chase(dt: number) {
       .normalize()
       .multiplyScalar(dt * (stage === 1 ? 0.92 : 1.28)),
   );
-  if (!blocked(next.x, next.z)) w.copy(next);
+  if (!blocked(next.x, next.z) && !next.equals(w)) {
+    watcher.lookAt(next);
+    animateGhost?.advance(w.distanceTo(next));
+    w.copy(next);
+  }
   if (dist(w) < 0.74) stop("lost");
 }
 let last = performance.now();
@@ -300,7 +303,7 @@ renderer.setAnimationLoop((now) => {
       interact() || (stage && dist(w) < 3 ? "IT’S CLOSE" : "");
   }
   if (state === "intro" && animateGhost) {
-    animateGhost(dt, true);
+    animateGhost.intro(dt);
     dirty = true;
   }
   if (state !== "playing" && !dirty) return;

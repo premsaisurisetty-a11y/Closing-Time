@@ -20,17 +20,41 @@ export async function loadGhost() {
   model.scale.setScalar(scale);
   model.position.set(
     -center.x * scale,
-    0.08 - bounds.min.y * scale,
+    0.005 - bounds.min.y * scale,
     -center.z * scale,
   );
   // Keep the procedural mannequin until the replacement is ready.
   watcher.clear();
-  watcher.add(model);
-  return (dt: number, menu: boolean) => {
-    if (!menu && !walk.isRunning()) {
+  // The GLB strides toward (-0.79, 0, 0.61). Face local +Z.
+  const facing = new T.Group();
+  facing.rotation.y = 0.91;
+  facing.add(model);
+  watcher.add(facing);
+
+  // One complete left/right cycle covers approximately 1.06 world units.
+  const stride = 1.06;
+  const secondsPerUnit = walkClip.duration / stride;
+  function advance(distance: number) {
+    if (idle.isRunning() || !walk.isRunning()) {
       idle.stop();
-      walk.play();
+      walk.reset().play();
     }
-    mixer.update(dt);
-  };
+    mixer.update(distance * secondsPerUnit);
+  }
+
+  let remaining = stride * 2;
+  const destination = watcher.position.z;
+  function intro(dt: number) {
+    if (remaining > 0) {
+      const distance = Math.min(remaining, dt * 0.92);
+      remaining -= distance;
+      watcher.position.z = destination - remaining;
+      advance(distance);
+      if (!remaining) {
+        idle.reset().play();
+        walk.crossFadeTo(idle, 0.3, false);
+      }
+    } else mixer.update(dt);
+  }
+  return { advance, intro };
 }
