@@ -15,3 +15,7 @@ Walk with WASD and look using the mouse or left and right arrow keys. If mouse c
 - Replay and turn away after blackout. Wait for capture and verify that a new game restores all four items.
 
 This version compresses the story into a short shopping trip and one escape route. The fuse quest, additional endings and platform integration are future work.
+
+## Model credit
+
+[Ghost Girl Character Animated](https://sketchfab.com/3d-models/ghost-girl-character-animated-3efab60fcce6449d916eb11d88b98b78) by [Mr.Prizz](https://sketchfab.com/Rodolfoisreal1423) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original GLB is bundled as public/ghost.glb. The game adjusts its scale and placement at runtime and uses the idle and walk clips.

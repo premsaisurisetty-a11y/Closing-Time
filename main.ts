@@ -1,3 +1,4 @@
+import { loadGhost } from "./ghost";
 import * as T from "three";
 import { camera, scene, goods, watcher, rows, lights, lamp } from "./world";
 const el = (id: string) => document.getElementById(id)!;
@@ -15,6 +16,13 @@ const p = camera.position,
   w = watcher.position,
   keys = new Set<string>();
 let dirty = true;
+let animateGhost: Awaited<ReturnType<typeof loadGhost>> | undefined;
+loadGhost()
+  .then((update) => {
+    animateGhost = update;
+    dirty = true;
+  })
+  .catch((error) => console.warn("Using fallback mannequin", error));
 goods.forEach((g) => (g.tag.visible = g.m.visible = false));
 function resize() {
   dirty = true;
@@ -244,6 +252,7 @@ function chase(dt: number) {
     clear(w, p)
   )
     return;
+  animateGhost?.(dt, false);
   const target = p.clone().setY(0);
   if (!clear(w, p)) {
     const end =
@@ -289,6 +298,10 @@ renderer.setAnimationLoop((now) => {
     }
     el("hint").textContent =
       interact() || (stage && dist(w) < 3 ? "IT’S CLOSE" : "");
+  }
+  if (state === "intro" && animateGhost) {
+    animateGhost(dt, true);
+    dirty = true;
   }
   if (state !== "playing" && !dirty) return;
   dirty = false;
